@@ -4,7 +4,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # --- PLUMBING (provided) ---
-SOLAR_CSV = r"C:\Users\cprsa\OneDrive\Desktop\microgrid\data\delhi_solar.csv"
+SOLAR_CSV = os.path.join(os.path.dirname(__file__), "data", "delhi_solar.csv")
+
+
 df = pd.read_csv(SOLAR_CSV, comment="#")
 
 # Convert UTC timestamps to IST (+5h 30m)
@@ -52,16 +54,10 @@ for i in range(len(df)):
             buy_price=8.5
     else:
         buy_price=8.5
-    buy_list.append(buy_price)
-            
-    
-        
-        
+    buy_list.append(buy_price)       
     # TODO 3: Set `buy_price` using the real DERC ToD schedule above (base = 8.50)
     #         Watch out for the midnight wrap-around on 22:00-01:00!
     #         Append buy_price to buy_list
-
-    
 
 # --- PLUMBING (save + sanity-check plot) ---
 out = pd.DataFrame({

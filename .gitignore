@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 notes.txt
+optimal_dispatch.csv
+data/
+explore_data.py

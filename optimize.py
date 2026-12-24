@@ -32,23 +32,20 @@ p_ch = pulp.LpVariable.dicts("p_ch", range(T), lowBound=0, upBound=P_MAX)
 p_dis = pulp.LpVariable.dicts("p_dis", range(T), lowBound=0, upBound=P_MAX)
 E = pulp.LpVariable.dicts("E", range(T + 1), lowBound=E_MIN, upBound=E_MAX)
 
-# TODO 1: Objective function — minimize total annual net electricity cost
-#         Hint: use pulp.lpSum(...) over t in range(T) for (buy cost - sell revenue)
+# Minimizing the cost of the bill i.e the sum of the bill of each day
 prob+=pulp.lpSum((p_buy[t]*buy_p[t])- (p_sell[t]*sell_p[t]) for t in range(T))
 
-# TODO 2: Initial and cyclic boundary conditions on E[0] and E[T]
-#         Lock both to E_INIT so PuLP can't drain free starting energy
+# Initializing the E at t=0 and making sure that that E at the last date is E_INT
 prob+=E[0]==E_INIT
 prob+=E[T]==E_INIT
 
 
 # Hourly physics constraints
 for t in range(T):
-    # TODO 3: Power balance at hour t
-    #         (total power supplied to bus == total power consumed/exported from bus)
+    # Power Balance Condition
     prob+=p_buy[t]+p_dis[t]+solar[t]==p_sell[t]+p_ch[t]+load[t]
 
-    # TODO 4: Battery SoC update from E[t] to E[t + 1] (include ETA on both charge & discharge)
+    #Calculation of E[t+1] from E[t] through charging and discharging
     prob += E[t+1] == E[t] + (ETA * p_ch[t]) - ((1 / ETA) * p_dis[t])
 
 # 4. Solve

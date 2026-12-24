@@ -13,12 +13,8 @@ df["month"] = df["dt"].dt.month
 # ---------------------------------------------------------
 # PLOT 1: 48-Hour Summer Dispatch Profile (June 5-6)
 # ---------------------------------------------------------
-# TODO 1: Slice 48 consecutive hours (June 5-6) from `df` into `sub`
-#         Hint: filter with (df["dt"] >= "2023-06-05") & (df["dt"] < "2023-06-07")
-#         and call .reset_index(drop=True) so row index is 0..47
+# slicing 48 hrs ie June 5-6 from df to sub and indexing it to 0,1...47
 sub = df[(df["dt"].dt.month == 6) & (df["dt"].dt.day.isin([5, 6]))].reset_index(drop=True)
-
-
 hours = np.arange(len(sub))
 
 fig, (ax1, ax2) = plt.subplots(
@@ -45,9 +41,7 @@ ax1.set_title("48-Hour Optimal Summer Microgrid Dispatch (June 5-6, Delhi DERC T
 ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=4, fontsize=9)
 ax1.grid(axis="y", linestyle="--", alpha=0.4)
 
-# TODO 2: Bottom panel (ax2) — plot battery SoC (`sub["soc_kwh"]`) vs `hours`
-#         Add horizontal dashed lines at E_MIN (2.0) and E_MAX (20.0),
-#         set y-label to "Battery SoC (kWh)", set y-limits to (0, 22), and turn on legend + y-grid.
+
 ax2.plot(hours, sub["soc_kwh"], label="Battery SoC", color="darkgreen", linewidth=2.0)
 ax2.axhline(2.0, color="gray", linestyle="--", linewidth=1.0, label="E_MIN (2 kWh)")
 ax2.axhline(20.0, color="black", linestyle="--", linewidth=1.0, label="E_MAX (20 kWh)")
@@ -67,11 +61,11 @@ plt.close()
 # ---------------------------------------------------------
 # PLOT 2: Monthly Savings Breakdown (Jan-Dec)
 # ---------------------------------------------------------
-# TODO 3: Add three columns to `df`:
+#  Adding three columns to `df`:
 #         1) `opt_cost`: hourly net bill under PuLP optimal dispatch
 #         2) `no_batt_cost`: hourly net bill with NO battery (based on load_kw - solar_kw)
 #         3) `savings`: no_batt_cost - opt_cost
-#         Hint: np.maximum(net, 0) separates grid imports from exports cleanly.
+#        
 net=df["load_kw"]-df["solar_kw"]
 grid_import=np.maximum(net,0)
 grid_export=np.maximum(-net,0)

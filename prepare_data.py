@@ -28,7 +28,7 @@ load_list = []
 buy_list = []
 sell_list = [3.00] * len(df)  # Simplified export feed-in rate (Rs/kWh)
 
-# --- YOUR TURN: write ~15 lines inside this loop ---
+# Setting the season multiplier for each season (assumption of load)
 for i in range(len(df)):
     hr = df["ist_time"].iloc[i].hour    # integer 0 to 23
     mo = df["ist_time"].iloc[i].month   # integer 1 to 12
@@ -39,12 +39,11 @@ for i in range(len(df)):
     else:
         season=1
     
-    # TODO 1: Set `season` multiplier:
-    #         1.35 for Apr-Sep, 0.85 for Dec-Feb, 1.00 otherwise
-    load_kw=hourly_shape[hr]*season*random.uniform(0.92,1.08)
+    
+    load_kw=hourly_shape[hr]*season*random.uniform(0.92,1.08)    # calculating the load for different season 
     load_list.append(load_kw)
-    # TODO 2: Compute `load_kw` = hourly_shape[hr] * season * random.uniform(0.92, 1.08)
-    #         Append round(load_kw, 3) to load_list
+#Setting the buy_price using the real DERC ToD schedule 
+# base price=8.5 Ru and for high demand timings in summer buy price = 10.20 Ru and for low demand buy price=6.8 
     if mo>=5 and mo<=9:
         if (hr>=14 and hr<17)or hr in [22,23,0]:
             buy_price=10.20
@@ -55,9 +54,7 @@ for i in range(len(df)):
     else:
         buy_price=8.5
     buy_list.append(buy_price)       
-    # TODO 3: Set `buy_price` using the real DERC ToD schedule above (base = 8.50)
-    #         Watch out for the midnight wrap-around on 22:00-01:00!
-    #         Append buy_price to buy_list
+   
 
 # --- PLUMBING (save + sanity-check plot) ---
 out = pd.DataFrame({

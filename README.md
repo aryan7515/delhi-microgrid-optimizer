@@ -20,11 +20,20 @@ An 8,760-hour Linear Programming (LP) dispatch optimizer for a grid-connected bu
 **LP Formulation (No Binary Variables Required):**
 Because $p_{\text{buy}} > p_{\text{sell}}$ and $\eta < 1$, simultaneous charge/discharge and simultaneous grid import/export are strictly suboptimal and naturally resolve to **0 hours** without integer variables, keeping solve times under 2 seconds via CBC.
 
-$$\min \sum_{t=0}^{8759} \left( p_{\text{buy}}[t]\cdot c_{\text{buy}}[t] - p_{\text{sell}}[t]\cdot c_{\text{sell}}[t] \right)$$
+$$
+\min \sum_{t=0}^{8759} \left( p_{\text{buy}}[t]\cdot c_{\text{buy}}[t] - p_{\text{sell}}[t]\cdot c_{\text{sell}}[t] \right)
+$$
 
 Subject to hourly power balance and battery state-of-charge dynamics:
-$$p_{\text{solar}}[t] + p_{\text{buy}}[t] + p_{\text{dis}}[t] = p_{\text{load}}[t] + p_{\text{sell}}[t] + p_{\text{ch}}[t]$$
-$$E[t+1] = E[t] + \eta \cdot p_{\text{ch}}[t] - \frac{p_{\text{dis}}[t]}{\eta}$$
+
+$$
+p_{\text{solar}}[t] + p_{\text{buy}}[t] + p_{\text{dis}}[t] = p_{\text{load}}[t] + p_{\text{sell}}[t] + p_{\text{ch}}[t]
+$$
+
+$$
+E[t+1] = E[t] + \eta \cdot p_{\text{ch}}[t] - \frac{p_{\text{dis}}[t]}{\eta}
+$$
+
 
 ## Results & Verification
 
@@ -64,3 +73,4 @@ $$E[t+1] = E[t] + \eta \cdot p_{\text{ch}}[t] - \frac{p_{\text{dis}}[t]}{\eta}$$
 ├── delhi_microgrid_8760.csv
 ├── figures/               # Output visualizations
 └── requirements.txt
+├── test_3hr.py            # 3-hour LP sanity check verifying power balance & SoC constraints
